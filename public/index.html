@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smart AI Wedding Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --bg: #0b0f17; --card: #121826; --muted: #6b7280; --text: #e5e7eb; --brand: #8b5cf6; --accent: #22d3ee; }
+      *{ box-sizing:border-box; }
+      body{ margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: linear-gradient(120deg, #0b0f17, #111827 60%, #0b0f17); color: var(--text);} 
+      a{ color:inherit; text-decoration:none; }
+      .container{ max-width:1100px; margin:0 auto; padding:32px 20px; }
+      header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+      .logo{ display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:.2px; }
+      .logo-badge{ width:36px; height:36px; border-radius:10px; background: radial-gradient(circle at 30% 30%, var(--brand), var(--accent)); box-shadow: 0 0 24px rgba(34,211,238,.2); }
+      .nav{ display:flex; gap:12px; }
+      .nav button{ background:#0f172a; color:#cbd5e1; border:1px solid #24314a; padding:10px 14px; border-radius:10px; cursor:pointer; }
+      .grid{ display:grid; grid-template-columns: 1fr 380px; gap:20px; align-items:start; }
+      .card{ background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00)); border:1px solid #28344f; border-radius:16px; padding:18px; box-shadow: 0 10px 30px rgba(0,0,0,.25); backdrop-filter: blur(10px); }
+      h1{ font-size:22px; margin:0 0 8px; }
+      .muted{ color: var(--muted); font-size:14px; margin-bottom:16px; }
+      label{ display:block; font-weight:600; margin:12px 0 6px; font-size:13px; color:#cbd5e1; }
+      input, select, textarea{ width:100%; padding:10px 12px; border-radius:10px; border:1px solid #28344f; background:#0f172a; color:#e5e7eb; }
+      textarea{ min-height:110px; resize:vertical; }
+      .row{ display:flex; gap:10px; }
+      .row > *{ flex:1; }
+      .btn{ background:linear-gradient(135deg, var(--brand), var(--accent)); color:#0b0f17; border:none; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer; }
+      .btn.secondary{ background:#0f172a; color:#cbd5e1; border:1px solid #24314a; font-weight:600; }
+      .stack{ display:flex; flex-direction:column; gap:10px; }
+      .assistant{ white-space:pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background:#0b1020; border:1px dashed #28344f; border-radius:12px; padding:12px; color:#dbeafe; }
+      .kpi{ display:flex; gap:12px; }
+      .kpi .pill{ padding:8px 10px; border-radius:999px; background:#0f172a; border:1px solid #24314a; color:#cbd5e1; font-size:12px; }
+      footer{ margin-top:24px; text-align:center; font-size:12px; color:#64748b; }
+      @media (max-width: 960px){ .grid{ grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="logo"><div class="logo-badge"></div>Smart AI Wedding Planner</div>
+        <div class="nav">
+          <button class="secondary" id="saveBtn">Save</button>
+          <button class="secondary" id="loadBtn">Load</button>
+          <button class="btn" id="generateBtn">Generate Plan</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <main class="card">
+          <h1>Plan Details</h1>
+          <p class="muted">Fill in your details and let AI craft a customized wedding plan: timeline, budget guidance, and actionable next steps.</p>
+
+          <div class="row">
+            <div>
+              <label>Couple Names</label>
+              <input id="coupleNames" placeholder="Alex & Sam" />
+            </div>
+            <div>
+              <label>Date or Timeframe</label>
+              <input id="date" placeholder="June 2026 or Q3 2026" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Venue Style</label>
+              <select id="venueStyle">
+                <option value="">Select style</option>
+                <option>Outdoor Garden</option>
+                <option>Beach</option>
+                <option>Ballroom</option>
+                <option>Industrial Loft</option>
+                <option>Backyard</option>
+              </select>
+            </div>
+            <div>
+              <label>Budget (USD)</label>
+              <input id="budget" type="number" placeholder="25000" />
+            </div>
+            <div>
+              <label>Guest Count</label>
+              <input id="guests" type="number" placeholder="120" />
+            </div>
+          </div>
+
+          <label>Top Priorities (comma-separated)</label>
+          <input id="priorities" placeholder="Great food, live band, sunset photos" />
+
+          <div class="row" style="margin-top:12px;">
+            <button class="btn" id="generateBtnBottom">Generate Plan</button>
+            <button class="secondary" id="clearBtn">Clear</button>
+          </div>
+
+          <h1 style="margin-top:18px;">AI Plan</h1>
+          <div id="planOutput" class="assistant">Your plan will appear here.</div>
+
+          <h1 style="margin-top:18px;">Checklist</h1>
+          <div class="stack" id="checklist"></div>
+          <div class="row">
+            <input id="newTask" placeholder="Add a task (e.g., Book venue tour)" />
+            <button class="secondary" id="addTaskBtn">Add</button>
+          </div>
+
+          <h1 style="margin-top:18px;">Budget</h1>
+          <div class="kpi">
+            <div class="pill" id="budgetTotal">Total: $0</div>
+            <div class="pill" id="budgetAllocated">Allocated: $0</div>
+            <div class="pill" id="budgetRemaining">Remaining: $0</div>
+          </div>
+          <div id="budgetItems" class="stack" style="margin-top:10px;"></div>
+          <div class="row">
+            <input id="budgetLabel" placeholder="Category (e.g., Venue)" />
+            <input id="budgetAmount" type="number" placeholder="Amount (e.g., 12000)" />
+            <button class="secondary" id="addBudgetBtn">Add</button>
+          </div>
+
+          <h1 style="margin-top:18px;">Guests</h1>
+          <div id="guestList" class="stack"></div>
+          <div class="row">
+            <input id="guestName" placeholder="Full name" />
+            <select id="guestSide">
+              <option>Bride</option>
+              <option>Groom</option>
+              <option>Both</option>
+            </select>
+            <select id="guestRSVP">
+              <option>Pending</option>
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+            <button class="secondary" id="addGuestBtn">Add</button>
+          </div>
+        </main>
+
+        <aside class="card">
+          <h1>Assistant</h1>
+          <p class="muted">Ask anything: vendor suggestions, timeline tweaks, seating ideas.</p>
+          <textarea id="assistantInput" placeholder="How can we save on florals without losing impact?"></textarea>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn" id="askBtn">Ask</button>
+            <button class="secondary" id="clearAssistantBtn">Clear</button>
+          </div>
+          <div id="assistantOutput" class="assistant" style="margin-top:12px;">Assistant replies will appear here.</div>
+        </aside>
+      </div>
+
+      <footer>Built with ❤️ for your big day</footer>
+    </div>
+
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const stateKey = 'ai-wedding-planner-state-v1';
+
+      function loadState(){ try{ return JSON.parse(localStorage.getItem(stateKey)) || {}; }catch{ return {}; } }
+      function saveState(data){ localStorage.setItem(stateKey, JSON.stringify(data)); }
+
+      function render(){
+        const s = loadState();
+        $('coupleNames').value = s.coupleNames || '';
+        $('date').value = s.date || '';
+        $('venueStyle').value = s.venueStyle || '';
+        $('budget').value = s.budget || '';
+        $('guests').value = s.guests || '';
+        $('priorities').value = (s.priorities || []).join(', ');
+        $('planOutput').textContent = s.plan || 'Your plan will appear here.';
+        renderChecklist(s.checklist || []);
+        renderBudget(s.budgetItems || [], s.budget || 0);
+        renderGuests(s.guestsList || []);
+        $('assistantOutput').textContent = s.assistant || 'Assistant replies will appear here.';
+      }
+
+      function getInput(){
+        return {
+          coupleNames: $('coupleNames').value.trim(),
+          date: $('date').value.trim(),
+          venueStyle: $('venueStyle').value,
+          budget: Number($('budget').value) || undefined,
+          guests: Number($('guests').value) || undefined,
+          priorities: $('priorities').value.split(',').map(s => s.trim()).filter(Boolean),
+        };
+      }
+
+      async function generatePlan(){
+        const body = getInput();
+        const res = await fetch('/api/ai/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if(!res.ok){ alert('Failed to generate'); return; }
+        const data = await res.json();
+        const s = loadState();
+        s.plan = data.plan;
+        saveState(s); render();
+      }
+
+      // Checklist
+      function renderChecklist(items){
+        const el = $('checklist');
+        el.innerHTML = '';
+        items.forEach((item, idx) => {
+          const row = document.createElement('div'); row.className='row';
+          const cb = document.createElement('input'); cb.type='checkbox'; cb.checked=!!item.done; cb.style.width='20px';
+          const txt = document.createElement('input'); txt.value=item.text; txt.onchange=() => updateTask(idx, { text: txt.value });
+          const del = document.createElement('button'); del.className='secondary'; del.textContent='Delete'; del.onclick=() => deleteTask(idx);
+          cb.onchange=() => updateTask(idx, { done: cb.checked });
+          row.append(cb, txt, del); el.append(row);
+        });
+      }
+      function addTask(){ const s = loadState(); const text = $('newTask').value.trim(); if(!text) return; s.checklist = (s.checklist||[]).concat({ text, done:false }); $('newTask').value=''; saveState(s); render(); }
+      function updateTask(idx, patch){ const s = loadState(); s.checklist[idx] = { ...s.checklist[idx], ...patch }; saveState(s); render(); }
+      function deleteTask(idx){ const s = loadState(); s.checklist.splice(idx,1); saveState(s); render(); }
+
+      // Budget
+      function renderBudget(items, total){
+        const el = $('budgetItems'); el.innerHTML='';
+        const allocated = items.reduce((sum, it) => sum + (Number(it.amount)||0), 0);
+        $('budgetTotal').textContent = `Total: $${Number(total||0)}`;
+        $('budgetAllocated').textContent = `Allocated: $${allocated}`;
+        $('budgetRemaining').textContent = `Remaining: $${Number(total||0)-allocated}`;
+        items.forEach((it, idx) => {
+          const row = document.createElement('div'); row.className='row';
+          const label = document.createElement('input'); label.value = it.label; label.onchange=() => updateBudget(idx, { label: label.value });
+          const amount = document.createElement('input'); amount.type='number'; amount.value = it.amount; amount.onchange=() => updateBudget(idx, { amount: Number(amount.value)||0 });
+          const del = document.createElement('button'); del.className='secondary'; del.textContent='Delete'; del.onclick=() => deleteBudget(idx);
+          row.append(label, amount, del); el.append(row);
+        });
+      }
+      function addBudget(){ const s = loadState(); const label=$('budgetLabel').value.trim(); const amount=Number($('budgetAmount').value)||0; if(!label) return; s.budgetItems=(s.budgetItems||[]).concat({label, amount}); $('budgetLabel').value=''; $('budgetAmount').value=''; saveState(s); render(); }
+      function updateBudget(idx, patch){ const s = loadState(); s.budgetItems[idx] = { ...s.budgetItems[idx], ...patch }; saveState(s); render(); }
+      function deleteBudget(idx){ const s = loadState(); s.budgetItems.splice(idx,1); saveState(s); render(); }
+
+      // Guests
+      function renderGuests(list){ const el=$('guestList'); el.innerHTML=''; list.forEach((g, idx) => { const row=document.createElement('div'); row.className='row'; const name=document.createElement('input'); name.value=g.name; name.onchange=()=>updateGuest(idx,{name:name.value}); const side=document.createElement('select'); ['Bride','Groom','Both'].forEach(v=>{ const o=document.createElement('option'); o.textContent=v; if(v===g.side) o.selected=true; side.append(o); }); side.onchange=()=>updateGuest(idx,{side:side.value}); const rsvp=document.createElement('select'); ['Pending','Yes','No'].forEach(v=>{ const o=document.createElement('option'); o.textContent=v; if(v===g.rsvp) o.selected=true; rsvp.append(o); }); rsvp.onchange=()=>updateGuest(idx,{rsvp:rsvp.value}); const del=document.createElement('button'); del.className='secondary'; del.textContent='Delete'; del.onclick=()=>deleteGuest(idx); row.append(name, side, rsvp, del); el.append(row); }); }
+      function addGuest(){ const s=loadState(); const name=$('guestName').value.trim(); const side=$('guestSide').value; const rsvp=$('guestRSVP').value; if(!name) return; s.guestsList=(s.guestsList||[]).concat({name, side, rsvp}); $('guestName').value=''; saveState(s); render(); }
+      function updateGuest(idx, patch){ const s=loadState(); s.guestsList[idx]={...s.guestsList[idx], ...patch}; saveState(s); render(); }
+      function deleteGuest(idx){ const s=loadState(); s.guestsList.splice(idx,1); saveState(s); render(); }
+
+      // Events
+      $('generateBtn').onclick = generatePlan;
+      $('generateBtnBottom').onclick = generatePlan;
+      $('clearBtn').onclick = () => { saveState({}); render(); };
+      $('saveBtn').onclick = () => { alert('Saved locally!'); };
+      $('loadBtn').onclick = render;
+      $('addTaskBtn').onclick = addTask;
+      $('addBudgetBtn').onclick = addBudget;
+      $('addGuestBtn').onclick = addGuest;
+
+      $('date').onchange = () => { const s=loadState(); s.date=$('date').value; saveState(s); };
+      $('venueStyle').onchange = () => { const s=loadState(); s.venueStyle=$('venueStyle').value; saveState(s); };
+      $('budget').onchange = () => { const s=loadState(); s.budget=Number($('budget').value)||0; saveState(s); render(); };
+      $('guests').onchange = () => { const s=loadState(); s.guests=Number($('guests').value)||0; saveState(s); };
+      $('coupleNames').onchange = () => { const s=loadState(); s.coupleNames=$('coupleNames').value; saveState(s); };
+      $('priorities').onchange = () => { const s=loadState(); s.priorities=$('priorities').value.split(',').map(s=>s.trim()).filter(Boolean); saveState(s); };
+
+      async function askAssistant(){
+        const text = $('assistantInput').value.trim();
+        if(!text) return;
+        const context = getInput();
+        const s = loadState();
+        try{
+          const res = await fetch('/api/ai/assistant', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ question: text, context }) });
+          if(!res.ok){ throw new Error('Failed'); }
+          const data = await res.json();
+          s.assistant = data.answer || 'No answer';
+        }catch(err){
+          s.assistant = 'Assistant unavailable right now.';
+        }
+        saveState(s); render();
+      }
+
+      $('askBtn').onclick = askAssistant;
+      $('clearAssistantBtn').onclick = () => { const s=loadState(); s.assistant=''; saveState(s); render(); };
+
+      render();
+    </script>
+  </body>
+</html>
