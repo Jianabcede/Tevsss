@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>User Dashboard · AI Wedding Planner</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="/">AI Wedding Planner</a>
+        <nav class="nav">
+          <a class="active" href="/user.html">User Dashboard</a>
+          <a href="/admin.html">Admin Console</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>Welcome back</h2>
+          <div class="actions">
+            <a class="btn" href="/">Generate new plan</a>
+          </div>
+        </div>
+        <p class="muted">Plan your perfect day, track tasks, and manage vendors.</p>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-value">$22k</div>
+            <div class="kpi-label muted">Budget</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-value">110</div>
+            <div class="kpi-label muted">Guests</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-value">72%</div>
+            <div class="kpi-label muted">Checklist complete</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Saved plans</h2>
+          <div class="actions">
+            <button class="btn secondary">New from template</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Date</th>
+              <th>Guests</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Alex & Sam — Modern</td>
+              <td>2026-06-20</td>
+              <td>120</td>
+              <td><span class="badge success">In progress</span></td>
+            </tr>
+            <tr>
+              <td>Classic sample</td>
+              <td>—</td>
+              <td>—</td>
+              <td><span class="badge">Draft</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Checklist</h2>
+        </div>
+        <ul>
+          <li><input type="checkbox" checked /> Set budget</li>
+          <li><input type="checkbox" checked /> Book venue</li>
+          <li><input type="checkbox" /> Send invitations</li>
+          <li><input type="checkbox" /> Finalize seating chart</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Vendors matched</h2>
+          </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Evergreen Photography</td>
+              <td><span class="badge info">Photography</span></td>
+              <td>Seattle, WA</td>
+              <td>$$$</td>
+            </tr>
+            <tr>
+              <td>Bluebird Quartet</td>
+              <td><span class="badge info">Music</span></td>
+              <td>Portland, OR</td>
+              <td>$$</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer class="container muted small">
+      <p>User Dashboard UI – static demo. Hook to your data when ready.</p>
+    </footer>
+  </body>
+  </html>

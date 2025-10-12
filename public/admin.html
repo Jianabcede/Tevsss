@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Console · AI Wedding Planner</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="/">AI Wedding Planner</a>
+        <nav class="nav">
+          <a href="/user.html">User Dashboard</a>
+          <a class="active" href="/admin.html">Admin Console</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>Overview</h2>
+          <div class="actions">
+            <a class="btn ghost" href="/user.html">View as user</a>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-value">128</div>
+            <div class="kpi-label muted">Registered users</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-value">54</div>
+            <div class="kpi-label muted">Upcoming weddings</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-value">34</div>
+            <div class="kpi-label muted">Vendors</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Vendors</h2>
+          <div class="actions">
+            <button class="btn">Add vendor</button>
+          </div>
+        </div>
+        <form class="vendor-form">
+          <div class="row">
+            <label>Vendor name
+              <input placeholder="Evergreen Photography" />
+            </label>
+            <label>Category
+              <select>
+                <option>Photography</option>
+                <option>Music</option>
+                <option>Venue</option>
+                <option>Catering</option>
+                <option>Florals</option>
+                <option>Planning</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>Location
+              <input placeholder="Seattle, WA" />
+            </label>
+            <label>Price range
+              <input placeholder="$$$" />
+            </label>
+          </div>
+          <button type="button" class="btn secondary">Save vendor</button>
+        </form>
+        <div class="spacer"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Price</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Evergreen Photography</td>
+              <td><span class="badge info">Photography</span></td>
+              <td>Seattle, WA</td>
+              <td>$$$</td>
+              <td><span class="badge success">Active</span></td>
+            </tr>
+            <tr>
+              <td>Bluebird Quartet</td>
+              <td><span class="badge info">Music</span></td>
+              <td>Portland, OR</td>
+              <td>$$</td>
+              <td><span class="badge warning">Pending</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Users</h2>
+          <div class="actions">
+            <button class="btn ghost">Invite</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Weddings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Alex Rivera</td>
+              <td>alex@example.com</td>
+              <td><span class="badge">User</span></td>
+              <td>1</td>
+            </tr>
+            <tr>
+              <td>Sam Lee</td>
+              <td>sam@example.com</td>
+              <td><span class="badge">Admin</span></td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Plan templates</h2>
+        </div>
+        <div class="template-grid">
+          <div class="template">
+            <div class="template-title">Classic</div>
+            <div class="muted small">Timeless elegance and formal flair.</div>
+          </div>
+          <div class="template">
+            <div class="template-title">Rustic</div>
+            <div class="muted small">Outdoor charm with natural textures.</div>
+          </div>
+          <div class="template">
+            <div class="template-title">Luxury</div>
+            <div class="muted small">Premium details and experiences.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="container muted small">
+      <p>Admin Console UI – static demo. Hook endpoints when ready.</p>
+    </footer>
+  </body>
+  </html>

@@ -80,3 +80,44 @@ ul { margin: 0; padding-left: 18px; }
 
 footer { opacity: .9; }
 
+/* Topbar and navigation */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(19,23,34,.8);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.brand { color: var(--text); text-decoration: none; font-weight: 800; }
+.nav { display: flex; gap: 10px; }
+.nav a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+.nav a.active, .nav a:hover { color: var(--text); background: #0f1320; border: 1px solid var(--border); }
+
+/* Buttons */
+.btn { background: linear-gradient(180deg, #3b63ff, #2a46c2); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn:hover { filter: brightness(1.05); }
+.btn.secondary { background: linear-gradient(180deg, #47567a, #2c3752); }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+/* Card sections */
+.card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.spacer { height: 10px; }
+
+/* KPIs */
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.kpi { background: #0f1320; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.kpi-value { font-size: 1.4rem; font-weight: 800; }
+.kpi-label { font-size: .9rem; }
+
+/* Badges */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); background: #0f1320; font-size: .85rem; }
+.badge.success { background: rgba(52,199,89,.12); border-color: rgba(52,199,89,.3); color: #b6f3c6; }
+.badge.warning { background: rgba(255,204,0,.12); border-color: rgba(255,204,0,.3); color: #ffe6a3; }
+.badge.info { background: rgba(10,132,255,.12); border-color: rgba(10,132,255,.3); color: #b5d6ff; }
+
+/* Templates */
+.template-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.template { background: #0f1320; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.template-title { font-weight: 700; margin-bottom: 6px; }
+
