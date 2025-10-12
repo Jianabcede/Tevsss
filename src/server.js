@@ -11,10 +11,6 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const app = express();
-app.use(cors());
-app.use(express.json({ limit: '1mb' }));
-
 const openaiApiKey = process.env.OPENAI_API_KEY || '';
 const client = openaiApiKey ? new OpenAI({ apiKey: openaiApiKey }) : null;
 
@@ -27,80 +23,143 @@ const PlanSchema = z.object({
   priorities: z.array(z.string()).optional(),
 });
 
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true });
+const AssistantSchema = z.object({
+  question: z.string().min(1),
+  context: z
+    .object({
+      coupleNames: z.string().optional(),
+      date: z.string().optional(),
+      venueStyle: z.string().optional(),
+      budget: z.number().optional(),
+      guests: z.number().optional(),
+      priorities: z.array(z.string()).optional(),
+    })
+    .optional(),
 });
 
-app.post('/api/ai/plan', async (req, res) => {
-  try {
-    const parsed = PlanSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ error: 'Invalid request', details: parsed.error.flatten() });
-    }
+export function createApp() {
+  const app = express();
+  app.use(cors());
+  app.use(express.json({ limit: '1mb' }));
 
-    const { coupleNames, date, venueStyle, budget, guests, priorities } = parsed.data;
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
 
-    if (!client) {
-      return res.json({
-        plan: `Sample plan for ${coupleNames} on ${date}.\n\n- Timeline: 12-month checklist\n- Budget: ${budget ?? 'Set your budget'}\n- Guests: ${guests ?? 'Estimate count'}\n- Venue: ${venueStyle ?? 'Decide indoor/outdoor'}\n- Priorities: ${(priorities && priorities.join(', ')) || 'List top 3'}\n\nNext: shortlist venues, book vendors, design invites.`,
+  app.post('/api/ai/plan', async (req, res) => {
+    try {
+      const parsed = PlanSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res
+          .status(400)
+          .json({ error: 'Invalid request', details: parsed.error.flatten() });
+      }
+
+      const { coupleNames, date, venueStyle, budget, guests, priorities } =
+        parsed.data;
+
+      if (!client) {
+        return res.json({
+          plan: `Sample plan for ${coupleNames} on ${date}.\n\n- Timeline: 12-month checklist\n- Budget: ${
+            budget ?? 'Set your budget'
+          }\n- Guests: ${
+            guests ?? 'Estimate count'
+          }\n- Venue: ${
+            venueStyle ?? 'Decide indoor/outdoor'
+          }\n- Priorities: ${
+            (priorities && priorities.join(', ')) || 'List top 3'
+          }\n\nNext: shortlist venues, book vendors, design invites.`,
+        });
+      }
+
+      const prompt = `You are an experienced wedding planner. Create a concise, actionable wedding plan for the couple with the following details. Include a timeline by month/phase, a high-level budget allocation, and top next actions. Avoid fluff.\n\nCouple: ${coupleNames}\nDate/Timeframe: ${date}\nVenue Style: ${
+        venueStyle ?? 'unspecified'
+      }\nBudget (USD): ${budget ?? 'unspecified'}\nGuest Count: ${
+        guests ?? 'unspecified'
+      }\nPriorities: ${(priorities && priorities.join(', ')) || 'unspecified'}`;
+
+      const completion = await client.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: 'You create clear wedding plans with checklists and budgets.',
+          },
+          { role: 'user', content: prompt },
+        ],
+        temperature: 0.4,
       });
+
+      const text = completion.choices?.[0]?.message?.content || 'No content';
+      res.json({ plan: text });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'AI planning failed' });
     }
+  });
 
-    const prompt = `You are an experienced wedding planner. Create a concise, actionable wedding plan for the couple with the following details. Include a timeline by month/phase, a high-level budget allocation, and top next actions. Avoid fluff.\n\nCouple: ${coupleNames}\nDate/Timeframe: ${date}\nVenue Style: ${venueStyle ?? 'unspecified'}\nBudget (USD): ${budget ?? 'unspecified'}\nGuest Count: ${guests ?? 'unspecified'}\nPriorities: ${(priorities && priorities.join(', ')) || 'unspecified'}`;
+  app.post('/api/ai/assistant', async (req, res) => {
+    try {
+      const parsed = AssistantSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res
+          .status(400)
+          .json({ error: 'Invalid request', details: parsed.error.flatten() });
+      }
+      const { question, context } = parsed.data;
 
-    const completion = await client.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        { role: 'system', content: 'You create clear wedding plans with checklists and budgets.' },
-        { role: 'user', content: prompt },
-      ],
-      temperature: 0.4,
-    });
+      if (!client) {
+        const lower = question.toLowerCase();
+        let answer = '';
+        if (lower.includes('budget')) {
+          answer =
+            'Budget tips:\n- Set a top-line budget and 10% contingency.\n- Allocate ~45% venue/catering, 10% photo/video, 10% music, 8% florals/decor, 7% attire/beauty, 5% stationery, 5% misc.\n- Get 3 vendor quotes and compare total + hidden fees.';
+        } else if (lower.includes('timeline') || lower.includes('when')) {
+          answer =
+            'Timeline guidance:\n- 12+ months: define budget, guest count, shortlist venues.\n- 9-12 months: book venue + key vendors.\n- 6 months: send save-the-dates, finalize menu.\n- 3 months: invitations, attire fittings.\n- 1 month: final RSVPs, seating.\n- 1 week: confirm vendors, pack day-of kit.';
+        } else if (lower.includes('seating')) {
+          answer =
+            'Seating suggestions:\n- Group by relationships and conversational fit.\n- Keep VIPs near head table.\n- Note accessibility and kids tables.\n- Balance sides loosely, not rigidly.';
+        } else {
+          answer =
+            'General planning tip:\n- Clarify top 3 priorities, then align budget/time around them.\n- Lock venue/date early; vendors follow.\n- Keep shared doc for decisions, deadlines, and contacts.';
+        }
+        return res.json({ answer });
+      }
 
-    const text = completion.choices?.[0]?.message?.content || 'No content';
-    res.json({ plan: text });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'AI planning failed' });
-  }
-});
+      const sys =
+        'You are a concise, practical wedding planning assistant. Prefer bullet points and clear next actions.';
+      const ctx = context
+        ? `Context:\nCouple: ${context.coupleNames ?? 'n/a'}\nDate: ${
+            context.date ?? 'n/a'
+          }\nVenue: ${context.venueStyle ?? 'n/a'}\nBudget: ${
+            context.budget ?? 'n/a'
+          }\nGuests: ${context.guests ?? 'n/a'}\nPriorities: ${
+            (context.priorities && context.priorities.join(', ')) || 'n/a'
+          }`
+        : 'Context: n/a';
 
-app.post('/api/ai/assistant', async (req, res) => {
-  try {
-    const question = (req.body?.question || '').toString();
-    const context = req.body?.context || {};
-    if (!question) return res.status(400).json({ error: 'Question is required' });
-
-    if (!client) {
-      return res.json({
-        answer:
-          'Set OPENAI_API_KEY to enable AI answers. Meanwhile, general tip: lock key vendors early (venue, catering, photo/video). Batch-book decor/florals and choose seasonal flowers to save cost.'
+      const completion = await client.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: sys },
+          { role: 'user', content: `${ctx}\n\nQuestion: ${question}` },
+        ],
+        temperature: 0.4,
       });
+
+      const text = completion.choices?.[0]?.message?.content || 'No content';
+      res.json({ answer: text });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Assistant failed' });
     }
+  });
 
-    const messages = [
-      { role: 'system', content: 'You are a concise, practical wedding planning assistant.' },
-      { role: 'user', content: `Context: ${JSON.stringify(context)}\n\nQuestion: ${question}` },
-    ];
-    const completion = await client.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages,
-      temperature: 0.4,
-    });
-    const text = completion.choices?.[0]?.message?.content || 'No content';
-    res.json({ answer: text });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Assistant failed' });
-  }
-});
+  app.use(express.static(path.join(__dirname, '../public')));
+  app.get(/^(?!\/api).*/, (_req, res) => {
+    res.sendFile(path.join(__dirname, '../public/index.html'));
+  });
 
-app.use(express.static(path.join(__dirname, '../public')));
-app.get(/.*/, (_req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
-});
-
-const port = process.env.PORT || 3000;
-app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
-});
+  return app;
+}
