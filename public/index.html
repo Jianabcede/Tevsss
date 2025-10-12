@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Wedding Planner</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="container">
+      <h1>Smart AI Wedding Planner</h1>
+      <p class="muted">Plan smarter with AI suggestions and a sensible budget split.</p>
+    </header>
+
+    <main class="container grid">
+      <section class="card">
+        <h2>Tell us about your day</h2>
+        <form id="planner-form">
+          <div class="row">
+            <label>Couple names
+              <input name="coupleNames" placeholder="Alex & Sam" />
+            </label>
+            <label>Target date
+              <input name="date" type="date" />
+            </label>
+          </div>
+          <div class="row">
+            <label>Budget (USD)
+              <input name="budget" type="number" min="1000" step="500" value="20000" />
+            </label>
+            <label>Guests
+              <input name="guests" type="number" min="5" step="5" value="100" />
+            </label>
+          </div>
+          <div class="row">
+            <label>Style
+              <select name="style">
+                <option value="classic">Classic</option>
+                <option value="rustic">Rustic</option>
+                <option value="luxury">Luxury</option>
+                <option value="boho">Boho</option>
+                <option value="modern">Modern</option>
+              </select>
+            </label>
+            <label>Location type
+              <select name="location">
+                <option value="local">Local</option>
+                <option value="destination">Destination</option>
+              </select>
+            </label>
+          </div>
+          <fieldset>
+            <legend>Priorities</legend>
+            <label><input type="checkbox" name="priorities" value="photo" /> Photography</label>
+            <label><input type="checkbox" name="priorities" value="music" /> Music</label>
+            <label><input type="checkbox" name="priorities" value="food" /> Food</label>
+            <label><input type="checkbox" name="priorities" value="decor" /> Decor</label>
+          </fieldset>
+          <button type="submit" class="primary">Generate plan</button>
+        </form>
+        <div id="status" class="status" hidden></div>
+      </section>
+
+      <section class="card" id="results" hidden>
+        <h2>Plan</h2>
+        <div id="plan-title" class="plan-title"></div>
+        <div class="two-col">
+          <div>
+            <h3>Budget allocation</h3>
+            <table id="allocations"></table>
+          </div>
+          <div>
+            <h3>Timeline</h3>
+            <div id="timeline"></div>
+          </div>
+        </div>
+        <h3>Notes</h3>
+        <ul id="notes"></ul>
+      </section>
+    </main>
+
+    <footer class="container muted small">
+      <p>Powered by heuristic planning. Add an <code>OPENAI_API_KEY</code> to enable AI.</p>
+    </footer>
+
+    <script src="/app.js" defer></script>
+  </body>
+  </html>
+
